@@ -1,0 +1,30 @@
+[
+  {
+    "topic": "SSH Brute Force",
+    "info": "Attackers repeatedly guess SSH passwords to gain unauthorized server access. Mitigation: Use SSH keys instead of passwords, enable Fail2Ban, and restrict SSH port 22."
+  },
+  {
+    "topic": "Successful SSH Login After Repeated Failures",
+    "info": "Critical threat indicating a brute force attack succeeded. Mitigation: Immediately isolate the host, revoke compromised credentials, and audit user sessions."
+  },
+  {
+    "topic": "HTTP Directory Enumeration",
+    "info": "Attackers scan web servers for hidden folders like /admin or /backup. Mitigation: Disable directory listing, use Web Application Firewall (WAF), and return generic 404 pages."
+  },
+  {
+    "topic": "Web Login Attack",
+    "info": "Automated attempts to bypass web login forms using credential stuffing or SQL injection. Mitigation: Add rate limiting, CAPTCHA, and use prepared statements."
+  },
+  {
+    "topic": "Suspicious Command Execution",
+    "info": "Unauthorized shell commands like wget, curl, or netcat executed on the server. Mitigation: Enforce least privilege principle and monitor outgoing network connections."
+  },
+  {
+    "topic": "FTP Login Attack",
+    "info": "Repeated failed login attempts on FTP port 21 to steal or upload files. Mitigation: Disable anonymous FTP, switch to SFTP, and block offending IPs."
+  },
+  {
+    "topic": "Reconnaissance Activity",
+    "info": "Network scanning and port probing to discover open services and vulnerabilities. Mitigation: Close unused ports, deploy IDS/IPS, and hide service version banners."
+  }
+]
