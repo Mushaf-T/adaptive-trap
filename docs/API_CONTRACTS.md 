@@ -1,0 +1,109 @@
+API CONTRACTS --- ADAPTIVE TRAP
+Backend: FastAPI
+API Version: v1
+Health Endpoint: /health
+Versioned API Prefix: /api/v1
+Status: Initial contract --- exact Pydantic schemas, request/response models and HTTP status codes will be finalized during implementation.
+1. API Design Principles
+FastAPI is the backend for both the hackathon prototype and full FYP.
+All versioned application endpoints use /api/v1.
+API routes validate requests, call service modules, serialize responses and handle errors.
+Detection, ML inference, risk scoring and escalation policy logic must remain outside API routes.
+Frontend and backend must follow the same approved request/response contracts.
+No paid external API is mandatory for core functionality.
+2. Standard Response Envelope
+Successful Response
+{
+  "success": true,
+  "data": {},
+  "error": null
+}
+Error Response
+{
+  "success": false,
+  "data": null,
+  "error": {
+    "code": "INVALID_INPUT",
+    "message": "The supplied input is not supported."
+  }
+}
+Rules: - Use consistent response structures. - Return meaningful error codes and safe messages. - Never expose stack traces, credentials, internal secrets or sensitive server information. - Exact HTTP status codes will be finalized during implementation.
+3. Initial API Endpoints
+Method                  Endpoint                           Purpose
+GET                     /health                          Check service health
+POST                    /api/v1/logs/parse               Validate and normalize supported log input
+POST                    /api/v1/analysis                 Execute the analysis pipeline
+GET                     /api/v1/analysis/{analysis_id}   Retrieve an analysis
+GET                     /api/v1/alerts                   List alerts using analysis/filter criteria
+GET                     /api/v1/sessions/{session_id}    Retrieve session details
+POST                    /api/v1/assistant/query          Optional advisory knowledge assistant
+GET                     /api/v1/reports/{analysis_id}    Retrieve or generate an analysis report
+The endpoint list is an initial contract. Routes may be consolidated if necessary, but changes must be documented and approved before frontend/backend integration.
+4. Analysis Pipeline Response
+The analysis response must expose separate sections:
+events_summary
+sessions
+rule_alerts
+model_results
+risk_assessments
+mitre_mappings
+escalation_decisions
+warnings
+analysis_metadata
+Important rules:
+Rule-based alerts must remain separate from ML predictions.
+ML predictions must remain separate from risk assessments.
+Risk assessments must include explainable scoring information.
+Escalation decisions must include eligibility, status and reason.
+Missing or unavailable results must be represented honestly.
+A fallback must never be presented as an actual ML prediction.
+5. Log Upload Requirements
+The log parsing endpoint must:
+Accept only documented and supported input formats.
+Use an appropriate file-upload mechanism.
+Enforce a configurable maximum upload size.
+Validate file extensions and actual content.
+Use safe filenames and controlled temporary storage.
+Never execute uploaded files or their contents.
+Return structured parsing errors.
+Avoid persisting temporary uploads longer than necessary.
+Prevent sensitive information from being unnecessarily stored or exposed.
+Uploaded logs are treated as untrusted input.
+6. Prototype and Escalation Behaviour
+The hackathon prototype and full FYP share the same API contracts wherever practical.
+Prototype requirements:
+Analysis pipeline must use the agreed module interfaces.
+Random Forest inference must be real when a validated model is available.
+Model unavailability must be reported honestly.
+Escalation decisions must be simulated.
+No attacker-supplied commands may be executed.
+No public high-interaction environment may be exposed.
+Simulated escalation must be explicitly labelled SIMULATED in the API and dashboard.
+Full FYP lab escalation requires separately reviewed isolation and security controls.
+7. API Versioning and Compatibility
+Versioned routes use /api/v1.
+Breaking changes require a documented contract update.
+Shared schemas must be reviewed before integration.
+Frontend development must use agreed request/response examples.
+Field names, data types and timestamp conventions must remain consistent.
+Breaking changes must not be introduced silently.
+8. Timestamp and Data Handling
+Store timestamps as timezone-aware UTC values.
+Use consistent timestamp serialization in API responses.
+Convert timestamps to local display formats in the frontend when required.
+Missing values must remain missing rather than being silently converted into matching values.
+Do not expose credentials, secrets or unnecessary sensitive log data.
+9. Integration Requirements
+Before frontend/backend integration:
+Agree on Pydantic request and response schemas.
+Confirm endpoint paths and HTTP methods.
+Confirm response envelopes and error formats.
+Provide sample requests and responses.
+Verify module interfaces.
+Test API validation and error handling.
+Update documentation whenever an approved contract changes.
+The project lead approves changes to shared API contracts.
+Document status: Initial API contract
+Backend: FastAPI
+Version: v1
+Related document: MODULE_INTERFACES.md
