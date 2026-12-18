@@ -1,27 +1,32 @@
 import os
 import json
+from pathlib import Path
 from dotenv import load_dotenv
 from groq import Groq
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-# .env file se API key load karna
+# .env file se API key aur model load karna
 load_dotenv()
 
+DEFAULT_KB_PATH = Path(__file__).resolve().parent / "knowledge_base.json"
+DEFAULT_GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+
 class RAGEngine:
-    def __init__(self, kb_path="knowledge_base.json"):
-        # Knowledge base load karna
-        with open(kb_path, "r", encoding="utf-8") as f:
+    def __init__(self, kb_path=None):
+        resolved_path = Path(kb_path) if kb_path else DEFAULT_KB_PATH
+        with open(resolved_path, "r", encoding="utf-8") as f:
             self.kb = json.load(f)
-        
+
         # TF-IDF search ke liye text tayar karna
         self.corpus = [item["topic"] + " " + item["info"] for item in self.kb]
         self.vectorizer = TfidfVectorizer()
         self.tfidf_matrix = self.vectorizer.fit_transform(self.corpus)
-        
+
         # Groq client setup
         self.api_key = os.getenv("GROQ_API_KEY")
-        self.client = Groq(api_key=self.api_key) if self.api_key else None
+        self.model = os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL)
+        self.client = Groq(api_key=self.api_key, timeout=15.0) if self.api_key else None
 
     def retrieve_context(self, query):
         """TF-IDF use karke sab se relevant cybersecurity info dhoondhna"""
@@ -54,7 +59,6 @@ class RAGEngine:
             f"Provide a clear explanation and one immediate action to take."
         )
 
-        # Groq API call karna (Fallback ke sath)
         ai_explanation = self._call_groq(prompt, fallback=context)
 
         return {
@@ -85,16 +89,16 @@ class RAGEngine:
         }
 
     def _call_groq(self, prompt, fallback):
-        """Safe API call with fallback agar API fail ho jaye"""
+        """Safe API call with timeout and fallback agar API fail ho jaye"""
         if not self.client:
             return f"[Fallback Mode - No API Key] {fallback}"
         try:
             response = self.client.chat.completions.create(
-                model="openai/gpt-oss-20b",  # <--- Ye latest model try karein
+                model=self.model,
                 messages=[{"role": "user", "content": prompt}],
-                max_tokens=400
+                max_tokens=500,
+                timeout=15.0
             )
             return response.choices[0].message.content
-        except Exception as e:
-            print("DEBUG GROQ ERROR:", e)  # <--- Ye humein asli wajah batayega
+        except Exception:
             return f"[Fallback Mode - API Unavailable] {fallback}"
