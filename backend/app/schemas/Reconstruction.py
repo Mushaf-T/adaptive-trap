@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.schemas.events import Session
+from backend.app.schemas.events import Session
 
 
 class SessionReconstructor:
