@@ -6,8 +6,7 @@ export default function RiskAnalysis() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getRisk().then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false));
-  }, []);
+  getRisk().then(d => { setData(Array.isArray(d) ? d : (d?.risk ?? d?.items ?? [])); setLoading(false); }).catch(() => setLoading(false));
 
   if (loading) return <p>Loading risk analysis...</p>;
   if (data.length === 0) return <p>No risk data yet. R2 se JSON aane ke baad yahan risk dikhega.</p>;
@@ -18,7 +17,7 @@ export default function RiskAnalysis() {
       <table border={1} cellPadding={8} style={{ width: '100%', background: 'white' }}>
         <thead><tr><th>IP</th><th>Risk Score</th><th>Level</th></tr></thead>
         <tbody>
-          {data.map((r: any, i: number) => (
+         (Array.isArray(data) ? data : []).map((r: any, i: number) => (
             <tr key={i}><td>{r.ip || r.attacker_ip}</td><td>{r.score || r.risk_score}</td><td>{r.level || '-'}</td></tr>
           ))}
         </tbody>
