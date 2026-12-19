@@ -146,9 +146,9 @@ class LogParser:
 
         event_time = self.parse_timestamp(event_time)
 
-        event_id = self.make_id(
-            service + event_time + raw
-        )
+       event_id = self.make_id(
+                f"{service}|{event_time}|{raw if isinstance(raw, str) else str(raw)}"
+            )
 
         return NormalizedEvent(
             event_id=event_id,
@@ -163,5 +163,5 @@ class LogParser:
             status_code=data.get("status_code"),
             success=data.get("success"),
             command=data.get("command"),
-            raw_log=raw
+          raw_log=raw if isinstance(raw, str) else str(raw)
         )
