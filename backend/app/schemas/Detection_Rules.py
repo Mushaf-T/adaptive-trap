@@ -1,4 +1,4 @@
-from app.schemas.events import DetectionAlert
+from backend.app.schemas.events import DetectionAlert
 
 
 class DetectionEngine:
