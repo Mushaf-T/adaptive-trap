@@ -4,7 +4,7 @@ import ipaddress
 
 from datetime import datetime, timezone
 
-from app.schemas.events import NormalizedEvent
+from backend.app.schemas.events import NormalizedEvent
 
 
 class LogParser:
