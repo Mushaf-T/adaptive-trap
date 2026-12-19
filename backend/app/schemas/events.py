@@ -64,6 +64,6 @@ class DetectionAlert:
     severity: str
     session_id: str
     source_ip: str
-    evidence_event_ids: list
-    evidence: list
+    evidence_event_ids: list = field(default_factory=list)
+    evidence: list = field(default_factory=list)
     mitre_candidate_ids: list = field(default_factory=list)
