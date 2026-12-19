@@ -1,11 +1,10 @@
-from backend.app.modules.ingestion.log_parser import LogParser
-from backend.app.modules.sessions.reconstructor import SessionReconstructor
-from backend.app.modules.features.extractor import FeatureExtractor
-from backend.app.modules.detection.rules import DetectionEngine
-from backend.app.modules.risk.engine import RiskEngine
-from nackend.app.modules.mapping.mitre import MitreMapper
-from backend.app.modules.decision.policy_engine import PolicyEngine
-
+from backend.app.parsers.log_parser import LogParser
+from backend.app.services.reconstruction import SessionReconstructor
+from backend.app.parsers.extractor import FeatureExtractor
+from backend.app.services.detection_rules import DetectionEngine
+from backend.app.services.risk_engine import RiskEngine
+from backend.app.utils.Mapping_mitre import MitreMapper
+from backend.app.services.policy_engine import PolicyEngine
 
 class AnalysisService:
 
