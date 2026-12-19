@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.schemas.events import FeatureSet
+from backend.app.schemas.events import FeatureSet
 
 
 class FeatureExtractor:
