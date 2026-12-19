@@ -26,9 +26,10 @@ class FeatureExtractor:
 
         for session in sessions:
 
-            items = [
+           items = [
                 event_map[event_id]
                 for event_id in session.event_ids
+                if event_id in event_map
             ]
 
             users = {
@@ -54,13 +55,14 @@ class FeatureExtractor:
                 for e in items
             )
 
-            start = datetime.fromisoformat(
-                session.start_time
-            )
+          def _parse_dt(value):
+                dt = datetime.fromisoformat(value)
+                if dt.tzinfo is None:
+                    return dt
+                return dt.astimezone().replace(tzinfo=None)
 
-            end = datetime.fromisoformat(
-                session.end_time
-            )
+            start = _parse_dt(session.start_time)
+            end = _parse_dt(session.end_time)
 
             duration = max(
                 (end - start).total_seconds(),
