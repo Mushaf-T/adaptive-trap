@@ -68,16 +68,16 @@ class AnalysisService:
             risk
         )
 
-        return {
-            "events": [vars(e) for e in events],
-            "sessions": [vars(s) for s in sessions],
-            "features": [vars(f) for f in features],
-            "alerts": [vars(a) for a in alerts],
+       return {
+            "events": [e if isinstance(e, dict) else vars(e) for e in events],
+            "sessions": [s if isinstance(s, dict) else vars(s) for s in sessions],
+            "features": [f if isinstance(f, dict) else vars(f) for f in features],
+            "alerts": [a if isinstance(a, dict) else vars(a) for a in alerts],
             "risk_assessment": risk,
             "mitre_candidates": mitre,
             "recommendations": decisions["recommendations"],
             "escalation": decisions["escalation"],
-            "rejected_records": rejected
+            "rejected_records": rejected,
         }
 
 
