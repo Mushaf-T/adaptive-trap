@@ -6,8 +6,7 @@ export default function AttackSessions() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    getSessions().then(d => { setSessions(d); setLoading(false); }).catch(() => setLoading(false));
-  }, []);
+   getSessions().then(d => { setSessions(Array.isArray(d) ? d : (d?.sessions ?? [])); setLoading(false); }).catch(() => setLoading(false));
 
   if (loading) return <p>Loading sessions...</p>;
   if (sessions.length === 0) return <p>No attack sessions yet. Backend se data aayega jab honeypot chalega.</p>;
