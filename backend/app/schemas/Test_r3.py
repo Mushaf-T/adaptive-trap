@@ -1,4 +1,4 @@
-from app.services.analysis_service import analyze_logs
+from backend.app.services.analysis_service import analyze_logs
 
 
 def test_ssh_brute_force_detection():
