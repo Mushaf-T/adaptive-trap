@@ -15,11 +15,23 @@ class MitreMapper:
             "id": "T1190",
             "name": "Exploit Public-Facing Application"
         },
-
-        "DET-004": {
+       "DET-004": {
             "id": "T1595",
-            "name": "Active Scanning"
-        }
+            "name": "Active Scanning",
+        },
+        "DET-005": {
+            "id": "T1190",
+            "name": "Exploit Public-Facing Application",
+        },
+        "DET-006": {
+            "id": "T1078",
+            "name": "Valid Accounts",
+        },
+        "DET-007": {
+            "id": "T1105",
+            "name": "Ingress Tool Transfer",
+        },
+        
     }
 
     def map_alerts(self, alerts):
