@@ -49,7 +49,7 @@ class DetectionEngine:
 
         for session in sessions:
 
-          items = [
+            items = [
                 event_map[event_id]
                 for event_id in session.event_ids
                 if event_id in event_map
