@@ -1,9 +1,9 @@
 from backend.app.parsers.log_parser import LogParser
 from backend.app.services.reconstruction import SessionReconstructor
 from backend.app.parsers.extractor import FeatureExtractor
-from backend.app.services.detection_rules import DetectionEngine
+from backend.app.services.detection_Rules import DetectionEngine
 from backend.app.services.risk_engine import RiskEngine
-from backend.app.utils.Mapping_mitre import MitreMapper
+from backend.app.utils_.Mapping_mitre import MitreMapper
 from backend.app.services.policy_engine import PolicyEngine
 
 class AnalysisService:
@@ -67,8 +67,7 @@ class AnalysisService:
             alerts,
             risk
         )
-
-       return {
+        return {
             "events": [e if isinstance(e, dict) else vars(e) for e in events],
             "sessions": [s if isinstance(s, dict) else vars(s) for s in sessions],
             "features": [f if isinstance(f, dict) else vars(f) for f in features],
