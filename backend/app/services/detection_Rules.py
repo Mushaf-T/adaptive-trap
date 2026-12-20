@@ -49,9 +49,10 @@ class DetectionEngine:
 
         for session in sessions:
 
-            items = [
+          items = [
                 event_map[event_id]
                 for event_id in session.event_ids
+                if event_id in event_map
             ]
 
             failures = [
@@ -168,25 +169,22 @@ class DetectionEngine:
                             "Excessive HTTP 4xx responses detected."
                         )
                     )
-
-            # Rule 6: Anonymous FTP login
-            anonymous = [
-                e for e in successes
-                if session.service == "ftp"
-                and (e.username or "").lower() == "anonymous"
-            ]
-
-            if anonymous:
-                alerts.append(
-                    self.make_alert(
-                        "DET-006",
-                        session,
-                        anonymous,
-                        "medium",
-                        "Anonymous FTP login detected."
+# Rule 6: Anonymous FTP login
+            if session.service == "ftp":
+                anonymous = [
+                    e for e in successes
+                    if (e.username or "").lower() == "anonymous"
+                ]
+                if anonymous:
+                    alerts.append(
+                        self.make_alert(
+                            "DET-006",
+                            session,
+                            anonymous,
+                            "medium",
+                            "Anonymous FTP login detected.",
+                        )
                     )
-                )
-
             # Rule 7: FTP file upload
             uploads = [
                 e for e in items
