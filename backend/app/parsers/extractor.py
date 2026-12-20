@@ -25,8 +25,7 @@ class FeatureExtractor:
         results = []
 
         for session in sessions:
-
-           items = [
+            items = [
                 event_map[event_id]
                 for event_id in session.event_ids
                 if event_id in event_map
@@ -54,8 +53,7 @@ class FeatureExtractor:
                 )
                 for e in items
             )
-
-          def _parse_dt(value):
+            def _parse_dt(value):
                 dt = datetime.fromisoformat(value)
                 if dt.tzinfo is None:
                     return dt
@@ -91,5 +89,4 @@ class FeatureExtractor:
                     requests_per_minute=rpm
                 )
             )
-
         return results
