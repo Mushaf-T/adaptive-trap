@@ -26,22 +26,19 @@ class PolicyEngine:
                     "Inspect uploaded files in a controlled environment."
                 )
 
-        if risk["score"] >= 80:
+       score = (risk or {}).get("score", 0)
+        if score >= 80:
             action = "urgent_analyst_review"
             priority = "critical"
-
-        elif risk["score"] >= 60:
+        elif score >= 60:
             action = "escalate_for_investigation"
             priority = "high"
-
-        elif risk["score"] >= 30:
+        elif score >= 30:
             action = "analyst_investigation"
             priority = "medium"
-
         else:
             action = "continue_monitoring"
             priority = "low"
-
         return {
             "recommendations": list(
                 dict.fromkeys(recommendations)
