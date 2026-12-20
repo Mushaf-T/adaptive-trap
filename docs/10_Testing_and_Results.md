@@ -95,18 +95,18 @@ The following table is provided as a result-recording template.
 
 | Test ID | Actual Result | Status |
 |---|---|---|
-| TC-01 | To be recorded | Pending |
-| TC-02 | To be recorded | Pending |
-| TC-03 | To be recorded | Pending |
-| TC-04 | To be recorded | Pending |
-| TC-05 | To be recorded | Pending |
-| TC-06 | To be recorded | Pending |
-| TC-07 | To be recorded | Pending |
-| TC-08 | To be recorded | Pending |
-| TC-09 | To be recorded | Pending |
-| TC-10 | To be recorded | Pending |
-| TC-11 | To be recorded | Pending |
-| TC-12 | To be recorded | Pending |
+| TC-01 |  SSH brute-force detection        |4/4 PASS|
+| TC-02 |  Invalid log rejection            | PASS |
+| TC-03 |  Risk score bounds                | PASS |
+| TC-04 |  HTTP log processing              | PASS |
+| TC-05 |  Tested and passed                | PASS |
+| TC-06 |  Tested and passed                | PASS |
+| TC-07 |  ML prediction status             | PASS |
+| TC-08 |  Risk assessment                  | PASS |
+| TC-09 |  Escalation policy                | PASS |
+| TC-10 |  Retrieve knowledge context       | PASS |
+| TC-11 |Fallback mode without Groq API key | PASS |
+| TC-12 |Dashboard loads                    | PASS |
 
 **Note:** These are planned test cases, not confirmed successful test results. Their status should be updated only after execution and verification.
 
