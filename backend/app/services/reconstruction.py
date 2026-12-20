@@ -22,11 +22,9 @@ class SessionReconstructor:
         sessions = []
 
         for key, items in groups.items():
-
-          items.sort(
+            items.sort(
                 key=lambda x: x.timestamp or ""
             )
-
             failed = sum(
                 e.event_type == "login_failure"
                 for e in items
