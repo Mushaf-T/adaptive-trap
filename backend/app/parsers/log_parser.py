@@ -145,8 +145,7 @@ class LogParser:
         )
 
         event_time = self.parse_timestamp(event_time)
-
-       event_id = self.make_id(
+        event_id = self.make_id(
                 f"{service}|{event_time}|{raw if isinstance(raw, str) else str(raw)}"
             )
 
