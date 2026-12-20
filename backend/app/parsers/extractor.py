@@ -25,7 +25,6 @@ class FeatureExtractor:
         results = []
 
         for session in sessions:
-
             items = [
                 event_map[event_id]
                 for event_id in session.event_ids
@@ -54,28 +53,27 @@ class FeatureExtractor:
                 )
                 for e in items
             )
-
-        def _parse_dt(value):
+            def _parse_dt(value):
                 dt = datetime.fromisoformat(value)
                 if dt.tzinfo is None:
                     return dt
                 return dt.astimezone().replace(tzinfo=None)
 
-        start = _parse_dt(session.start_time)
-        end = _parse_dt(session.end_time)
+            start = _parse_dt(session.start_time)
+            end = _parse_dt(session.end_time)
 
-        duration = max(
+            duration = max(
                 (end - start).total_seconds(),
                 0
             )
 
-        rpm = (
+            rpm = (
                 len(items) * 60 / duration
                 if duration > 0
                 else float(len(items))
             )
 
-        results.append(
+            results.append(
                 FeatureSet(
                     session_id=session.session_id,
                     source_ip=session.source_ip,
@@ -91,5 +89,4 @@ class FeatureExtractor:
                     requests_per_minute=rpm
                 )
             )
-
         return results
