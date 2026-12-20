@@ -25,8 +25,7 @@ class PolicyEngine:
                 recommendations.append(
                     "Inspect uploaded files in a controlled environment."
                 )
-
-       score = (risk or {}).get("score", 0)
+        score = (risk or {}).get("score", 0)
         if score >= 80:
             action = "urgent_analyst_review"
             priority = "critical"
