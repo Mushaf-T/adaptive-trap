@@ -23,8 +23,8 @@ class SessionReconstructor:
 
         for key, items in groups.items():
 
-            items.sort(
-                key=lambda x: x.timestamp
+          items.sort(
+                key=lambda x: x.timestamp or ""
             )
 
             failed = sum(
