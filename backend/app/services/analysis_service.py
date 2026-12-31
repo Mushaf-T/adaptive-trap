@@ -3,7 +3,7 @@ from backend.app.services.reconstruction import SessionReconstructor
 from backend.app.parsers.extractor import FeatureExtractor
 from backend.app.services.detection_Rules import DetectionEngine
 from backend.app.services.risk_engine import RiskEngine
-from backend.app.utils_.Mapping_mitre import MitreMapper
+from backend.app.utils.Mapping_mitre import MitreMapper
 from backend.app.services.policy_engine import PolicyEngine
 
 class AnalysisService:
