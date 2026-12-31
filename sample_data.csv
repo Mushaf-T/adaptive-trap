@@ -1,0 +1,25 @@
+service_type,failed_login_count,request_rate,unique_paths_count,has_sql_keyword,has_sensitive_path,payload_length,label
+0,0,1,1,0,0,0,Benign
+0,1,1,1,0,0,0,Benign
+1,0,2,1,0,0,10,Benign
+1,0,3,2,0,0,15,Benign
+0,0,2,1,0,0,0,Benign
+1,0,1,1,0,0,5,Benign
+0,6,6,1,0,0,0,Brute Force
+0,10,10,1,0,0,0,Brute Force
+0,15,12,1,0,0,0,Brute Force
+0,8,8,1,0,0,0,Brute Force
+0,20,18,1,0,0,0,Brute Force
+0,7,7,1,0,0,0,Brute Force
+1,0,2,1,1,0,28,SQL Injection
+1,0,3,1,1,0,42,SQL Injection
+1,0,4,2,1,0,35,SQL Injection
+1,0,1,1,1,0,50,SQL Injection
+1,0,5,1,1,0,30,SQL Injection
+1,0,2,1,1,0,22,SQL Injection
+1,0,15,8,0,1,0,Scanning
+1,0,20,12,0,1,0,Scanning
+1,0,12,6,0,1,0,Scanning
+1,0,25,15,0,1,0,Scanning
+1,0,18,10,0,1,0,Scanning
+1,0,14,7,0,1,0,Scanning
