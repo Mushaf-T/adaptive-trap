@@ -1,4 +1,4 @@
-﻿
+
 import importlib
 from typing import Any
 
@@ -6,7 +6,7 @@ from backend.app.r2.core.config import settings
 
 
 class IntegrationUnavailable(Exception):
-    """Raised when a separately owned module has not yet been connected."""
+    """Raised when a separately owned module is unavailable."""
 
 
 def _load_r3():
@@ -29,7 +29,6 @@ def parse_with_r3(
     source_hint: str | None = None,
 ) -> Any:
     module = _load_r3()
-
     parser = getattr(module, "parse_log_content", None)
 
     if not callable(parser):
@@ -41,14 +40,44 @@ def parse_with_r3(
 
 
 def analyze_with_r3(events: list[dict]) -> Any:
+    if not events:
+        raise ValueError("At least one event is required.")
+
     module = _load_r3()
 
-    analyzer = getattr(module, "run_analysis", None)
+    analyzer = getattr(module, "analyze_logs", None)
+
+    if not callable(analyzer):
+        analyzer = getattr(module, "run_analysis", None)
 
     if not callable(analyzer):
         raise IntegrationUnavailable(
-            "R3 module does not expose run_analysis()."
+            "R3 module does not expose analyze_logs()."
         )
 
-    return analyzer(events)
+    records = []
 
+    for index, event in enumerate(events):
+        raw_log = event.get("raw_log")
+        service = event.get("service") or event.get("source")
+        timestamp = event.get("timestamp")
+
+        if not isinstance(raw_log, str) or not raw_log.strip():
+            raise ValueError(
+                f"Event {index} is missing its original raw_log."
+            )
+
+        if not isinstance(service, str) or service.lower() not in {
+            "ssh", "http", "ftp"
+        }:
+            raise ValueError(
+                f"Event {index} has an unsupported service."
+            )
+
+        records.append({
+            "raw_log": raw_log,
+            "service": service.lower(),
+            "timestamp": timestamp,
+        })
+
+    return analyzer(records)
