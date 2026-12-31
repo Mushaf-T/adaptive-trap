@@ -1,4 +1,5 @@
-﻿import csv
+
+import csv
 import io
 from datetime import datetime, timezone
 from typing import Any
@@ -10,7 +11,6 @@ class NormalizationError(ValueError):
 
 
 def _normalize_timestamp(value: str, row_number: int) -> str:
-    """Convert an ISO timestamp into a timezone-aware UTC timestamp."""
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except (ValueError, AttributeError) as exc:
@@ -28,12 +28,8 @@ def normalize_csv_content(
     content: bytes,
     source_hint: str | None = None,
 ) -> list[dict[str, Any]]:
-    """
-    Convert validated CSV content into NormalizedEvent-compatible dictionaries.
+    """Normalize CSV rows while preserving raw logs for R3 analysis."""
 
-    This function handles ingestion and normalization only.
-    It does not perform detection, risk scoring, or classification.
-    """
     try:
         decoded = content.decode("utf-8-sig")
     except UnicodeDecodeError as exc:
@@ -46,7 +42,13 @@ def normalize_csv_content(
     if not reader.fieldnames:
         raise NormalizationError("CSV header row is missing.")
 
-    events: list[dict[str, Any]] = []
+    headers = {
+        header.strip().lower()
+        for header in reader.fieldnames
+        if header
+    }
+
+    events = []
 
     for row_number, row in enumerate(reader, start=2):
         if not row or all(
@@ -73,15 +75,22 @@ def normalize_csv_content(
                 f"Row {row_number} is missing timestamp or event_type."
             )
 
-        timestamp = _normalize_timestamp(
-            timestamp_value, row_number
-        )
+        timestamp = _normalize_timestamp(timestamp_value, row_number)
 
         source = (
-            clean_row.get("source")
+            clean_row.get("service")
+            or clean_row.get("source")
             or source_hint
             or "sample"
         ).strip().lower()
+
+        raw_log = clean_row.get("raw_log", "")
+
+        if not raw_log:
+            raise NormalizationError(
+                f"Row {row_number} is missing raw_log. "
+                "R3 analysis requires the original log message."
+            )
 
         source_ip = clean_row.get("source_ip") or None
         session_id = clean_row.get("session_id") or None
@@ -105,7 +114,8 @@ def normalize_csv_content(
             "event_id": str(uuid4()),
             "timestamp": timestamp,
             "source": source,
-            "event_type": event_type.strip().lower(),
+            "service": source,
+            "event_type": event_type.lower(),
             "source_ip": source_ip,
             "session_id": session_id,
             "username": username,
@@ -113,6 +123,7 @@ def normalize_csv_content(
             "path": path,
             "status_code": status_code,
             "user_agent": user_agent,
+            "raw_log": raw_log,
             "raw_reference": f"csv-row:{row_number}",
             "attributes": {},
         })

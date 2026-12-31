@@ -1,4 +1,4 @@
-﻿
+
 import csv
 import io
 from dataclasses import dataclass
@@ -16,19 +16,15 @@ def validate_csv_content(
     content: bytes,
     max_rows: int = 50000,
 ) -> CsvValidation:
-    """Validate CSV structure and required normalization columns."""
+    """Validate CSV structure and required R3 analysis columns."""
 
     if not content:
-        return CsvValidation(
-            False, [], 0, ["The uploaded file is empty."]
-        )
+        return CsvValidation(False, [], 0, ["The uploaded file is empty."])
 
     try:
         decoded = content.decode("utf-8-sig")
     except UnicodeDecodeError:
-        return CsvValidation(
-            False, [], 0, ["CSV must use UTF-8 text encoding."]
-        )
+        return CsvValidation(False, [], 0, ["CSV must use UTF-8 text encoding."])
 
     try:
         reader = csv.DictReader(io.StringIO(decoded))
@@ -41,9 +37,7 @@ def validate_csv_content(
         ]
 
         if not headers:
-            return CsvValidation(
-                False, [], 0, ["CSV must contain a header row."]
-            )
+            return CsvValidation(False, [], 0, ["CSV must contain a header row."])
 
         if len(headers) != len(set(headers)):
             return CsvValidation(
@@ -51,11 +45,15 @@ def validate_csv_content(
                 ["CSV must not contain duplicate column names."]
             )
 
-        required_headers = {"timestamp"}
+        required_headers = {"timestamp", "raw_log"}
 
-        if not (
-            "event_type" in headers or "event" in headers
-        ):
+        if not {"service", "source"}.intersection(headers):
+            return CsvValidation(
+                False, headers, 0,
+                ["CSV must contain a service or source column."]
+            )
+
+        if not ({"event_type", "event"} & set(headers)):
             return CsvValidation(
                 False, headers, 0,
                 ["CSV must contain an event_type or event column."]
@@ -64,7 +62,7 @@ def validate_csv_content(
         if not required_headers.issubset(set(headers)):
             return CsvValidation(
                 False, headers, 0,
-                ["CSV must contain a timestamp column."]
+                ["CSV must contain timestamp and raw_log columns."]
             )
 
         rows = 0
@@ -87,9 +85,7 @@ def validate_csv_content(
             if rows > max_rows:
                 return CsvValidation(
                     False, headers, rows,
-                    [
-                        f"CSV exceeds the maximum supported row count ({max_rows})."
-                    ],
+                    [f"CSV exceeds the maximum supported row count ({max_rows})."]
                 )
 
         if rows == 0:
@@ -101,7 +97,4 @@ def validate_csv_content(
         return CsvValidation(True, headers, rows, [])
 
     except csv.Error:
-        return CsvValidation(
-            False, [], 0, ["CSV structure is invalid."]
-        )
-
+        return CsvValidation(False, [], 0, ["CSV structure is invalid."])

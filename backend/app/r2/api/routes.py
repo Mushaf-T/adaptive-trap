@@ -1,4 +1,5 @@
-﻿from typing import Any
+
+from typing import Any
 from uuid import uuid4
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
@@ -8,20 +9,26 @@ from backend.app.r2.integrations.r3_adapter import (
     IntegrationUnavailable,
     analyze_with_r3,
 )
-from backend.app.r2.integrations.r4_adapter import answer_with_r4
+from backend.app.r2.integrations.r4_adapter import (
+    answer_with_r4,
+    generate_report_with_r4,
+)
 from backend.app.r2.schemas.analysis import AnalysisRequest, AssistantQuery
 from backend.app.r2.services.csv_validation import validate_csv_content
 from backend.app.r2.services.log_normalizer import (
     NormalizationError,
     normalize_csv_content,
 )
-
 from backend.app.r2.services.session_reconstruction import (
     SessionReconstructionError,
     reconstruct_sessions,
 )
 
 router = APIRouter(prefix="/api/v1")
+
+# Temporary prototype storage.
+# Data will be cleared when the API server restarts.
+_analysis_store: dict[str, dict] = {}
 
 
 def success(data: Any) -> dict:
@@ -93,14 +100,14 @@ async def parse_log(
         "normalization_status": "completed",
         "normalized_event_count": len(events),
         "normalized_events": events,
-        "detection_status": "not_connected",
-        "warning": "R3 detection module is not configured.",
+        "detection_status": "not_run",
+        "message": "Events are normalized. Submit them to the analysis endpoint to run detection.",
     })
 
 
 @router.post("/analysis", tags=["analysis"])
 def create_analysis(payload: AnalysisRequest):
-    """Send normalized events to the R3 detection engine."""
+    """Run R3 detection and generate an R4 advisory report."""
 
     if not payload.events:
         raise HTTPException(
@@ -114,40 +121,94 @@ def create_analysis(payload: AnalysisRequest):
     try:
         result = analyze_with_r3(payload.events)
 
-        return success({
-            "analysis_id": str(uuid4()),
-            "analysis_status": "completed",
-            "results": result,
-        })
-
     except IntegrationUnavailable as exc:
         raise HTTPException(
             status_code=503,
             detail=failure("R3_UNAVAILABLE", str(exc)),
         )
 
+    analysis_id = str(uuid4())
+
+    # Generate an advisory report from actual R3 results.
+    try:
+        report = generate_report_with_r4(result)
+    except IntegrationUnavailable as exc:
+        report = {
+            "status": "unavailable",
+            "message": str(exc),
+        }
+
+    _analysis_store[analysis_id] = {
+        "results": result,
+        "report": report,
+    }
+
+    return success({
+        "analysis_id": analysis_id,
+        "analysis_status": "completed",
+        "report_status": (
+            report.get("status", "unknown")
+            if isinstance(report, dict)
+            else "completed"
+        ),
+        "results": result,
+    })
+
 
 @router.get("/analysis/{analysis_id}", tags=["analysis"])
 def get_analysis(analysis_id: str):
-    """Placeholder until analysis persistence is connected."""
+    """Retrieve a previously processed analysis."""
 
-    raise HTTPException(
-        status_code=404,
-        detail=failure(
-            "ANALYSIS_NOT_FOUND",
-            f"No stored analysis found for ID '{analysis_id}'.",
-        ),
-    )
+    stored = _analysis_store.get(analysis_id)
+
+    if stored is None:
+        raise HTTPException(
+            status_code=404,
+            detail=failure(
+                "ANALYSIS_NOT_FOUND",
+                f"No stored analysis found for ID '{analysis_id}'.",
+            ),
+        )
+
+    return success({
+        "analysis_id": analysis_id,
+        "results": stored["results"],
+    })
 
 
 @router.get("/alerts", tags=["alerts"])
 def list_alerts(analysis_id: str | None = None):
-    """Placeholder until R3 alert storage is connected."""
+    """Return alerts from a stored analysis."""
+
+    if analysis_id:
+        stored = _analysis_store.get(analysis_id)
+
+        if stored is None:
+            raise HTTPException(
+                status_code=404,
+                detail=failure(
+                    "ANALYSIS_NOT_FOUND",
+                    f"No stored analysis found for ID '{analysis_id}'.",
+                ),
+            )
+
+        results = stored["results"]
+        alerts = (
+            results.get("alerts", [])
+            if isinstance(results, dict)
+            else []
+        )
+
+        return success({
+            "analysis_id": analysis_id,
+            "alerts": alerts,
+            "status": "retrieved",
+        })
 
     return success({
-        "analysis_id": analysis_id,
+        "analysis_id": None,
         "alerts": [],
-        "status": "not_persisted",
+        "status": "analysis_id_required",
     })
 
 
@@ -178,6 +239,7 @@ def reconstruct_event_sessions(payload: AnalysisRequest):
             status_code=422,
             detail=failure("SESSION_RECONSTRUCTION_FAILED", str(exc)),
         )
+
 
 @router.get("/sessions/{session_id}", tags=["sessions"])
 def get_session(session_id: str):
@@ -213,12 +275,29 @@ def assistant_query(payload: AssistantQuery):
 
 @router.get("/reports/{analysis_id}", tags=["reports"])
 def get_report(analysis_id: str):
-    """Placeholder until report generation is connected."""
+    """Retrieve the RAG report generated for an analysis."""
 
-    raise HTTPException(
-        status_code=404,
-        detail=failure(
-            "REPORT_NOT_FOUND",
-            f"No report found for analysis ID '{analysis_id}'.",
-        ),
+    stored = _analysis_store.get(analysis_id)
+
+    if stored is None:
+        raise HTTPException(
+            status_code=404,
+            detail=failure(
+                "REPORT_NOT_FOUND",
+                f"No report found for analysis ID '{analysis_id}'.",
+            ),
+        )
+
+    results = stored["results"]
+
+    risk_assessment = (
+        results.get("risk_assessment")
+        if isinstance(results, dict)
+        else None
     )
+
+    return success({
+        "analysis_id": analysis_id,
+        "report": stored["report"],
+        "original_risk_assessment": risk_assessment,
+    })
